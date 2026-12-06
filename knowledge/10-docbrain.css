@@ -1,0 +1,7 @@
+/* Exemple CSS DocBrain — rendu IDE, conservé. */
+.docb-code-block { border:1px solid var(--ed-border); border-radius:8px; overflow:hidden; }
+.docb-line-numbers { user-select:none; pointer-events:none; text-align:right; color:var(--ed-gutter-fg); }
+.docb-code-block pre { white-space:pre; overflow-x:auto; margin:0; }
+.docb-answer :not(pre) > code { border-radius:5px; padding:0.12em 0.4em; }
+.docb-source-card { border-radius:0.875rem; padding:1rem; }
+.docb-score--green { color:#3fb950; }

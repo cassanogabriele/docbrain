@@ -1,0 +1,17 @@
+PHP 8 moderne & bonnes pratiques SQL / sécurité — fiche FR.
+
+PHP 8 : declare(strict_types=1); propriétés typées + readonly + promotion de constructeur ;
+enums (backed) ; match (exhaustif, sans fallthrough) ; nullsafe ?-> ; ??= ; throw expression ;
+union types + null + mixed ; intersection types + DNF (8.2) ; readonly class (8.2) ; fibers (8.1) ;
+first-class callable fn(...) ; attributs #[...] ; never ; void. Ne jamais faire confiance à l'entrée.
+
+SQL sécurisé : REQUÊTES PRÉPARÉES, jamais de concaténation de données.
+PDO : PDO::ATTR_ERRMODE=ERRMODE_EXCEPTION, ATTR_EMULATE_PREPARES=false, bindValue typé, transactions.
+Identifiants (tables/colonnes) NON liables : liste blanche.
+Oracle oci8 : oci_parse + oci_bind_by_name + oci_execute(OCI_COMMIT_ON_SUCCESS) + oci_fetch_array + oci_free_statement.
+
+Sécurité OWASP : password_hash(PASSWORD_DEFAULT)/password_verify ; jamais MD5/SHA1/clair ;
+session_regenerate_id(true) ; cookies HttpOnly+Secure+SameSite ; CSRF hash_equals ;
+XSS htmlspecialchars(ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8') ; Twig auto-escape ;
+CSP/X-Content-Type-Options nosniff/X-Frame-Options/HSTS ; hash_equals pour secrets ;
+display_errors=Off en prod + logging ; secrets hors dépôt (env) ; MVC.

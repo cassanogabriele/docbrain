@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DocBrain Admin — Connexion</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@9-90,400;9-90,500;9-90,600;9-90,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #111827;
+      --surface-2: #161f30;
+      --border: #1f2937;
+      --fg: #f8fafc;
+      --muted: #64748b;
+      --indigo: #6366f1;
+      --cyan: #06b6d4;
+      --red: #f87171;
+      --green: #4ade80;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; padding: 1.5rem;
+    }
+
+    /* fond sombre + halo subtil */
+    .admin-login-wrap {
+      width: 100%; max-width: 420px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+
+    .admin-login-brand {
+      display: flex; align-items: center; gap: 0.625rem;
+      font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em;
+      color: var(--fg); margin-bottom: 1.5rem; text-decoration: none;
+    }
+
+    .admin-login-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      padding: 2rem;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+
+    .admin-login-title {
+      font-size: 1.25rem; font-weight: 700; color: var(--fg);
+      margin: 0 0 0.25rem; text-align: center;
+    }
+    .admin-login-subtitle {
+      color: var(--muted); font-size: 0.875rem; text-align: center;
+      margin: 0 0 1.5rem;
+    }
+
+    .docb-form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+    .docb-form-group label {
+      font-size: 0.8125rem; font-weight: 600; color: #cbd5e1;
+    }
+    .docb-input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.95rem; outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .docb-input::placeholder { color: var(--muted); }
+    .docb-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(6,182,212,0.15); }
+
+    .docb-btn {
+      width: 100%;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      border: none; border-radius: 0.75rem; cursor: pointer;
+      padding: 0.75rem 1rem; font-size: 0.95rem; font-weight: 600;
+      transition: filter .15s ease, background .15s ease;
+    }
+    .docb-btn-primary { background: var(--indigo); color: #fff; }
+    .docb-btn-primary:hover { filter: brightness(1.08); }
+    .docb-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .admin-login-error {
+      background: rgba(248,113,113,0.10);
+      border: 1px solid rgba(248,113,113,0.35);
+      color: #fecaca;
+      border-radius: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+    .hidden { display: none !important; }
+
+    .admin-login-footer {
+      margin-top: 1.25rem; font-size: 0.78rem; color: var(--muted); text-align: center;
+    }
+    .admin-login-footer a { color: var(--cyan); text-decoration: none; }
+    .admin-login-footer a:hover { text-decoration: underline; }
+
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <div class="admin-login-wrap">
+    <a href="/index.html" class="admin-login-brand" aria-label="DocBrain">
+      <svg viewBox="0 0 28 28" width="32" height="32" aria-hidden="true">
+        <rect x="3" y="3" width="22" height="22" rx="3" fill="none" stroke="var(--indigo)" stroke-width="2"/>
+        <path d="M3 10h22" stroke="var(--indigo)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M10 14l-2 2 2 2" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M18 14l2 2-2 2" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      DocBrain
+    </a>
+
+    <div class="admin-login-card">
+      <h1 class="admin-login-title">DocBrain Admin</h1>
+      <p class="admin-login-subtitle">Connexion à l'administration</p>
+
+      <div id="login-error" class="admin-login-error hidden" role="alert" aria-live="assertive"></div>
+
+      <form id="admin-login-form" novalidate>
+        <div class="docb-form-group">
+          <label for="admin-user">Identifiant</label>
+          <input id="admin-user" name="user" class="docb-input" type="text"
+                 value="admin" placeholder="admin" autocomplete="username" required>
+        </div>
+
+        <div class="docb-form-group">
+          <label for="admin-password">Mot de passe</label>
+          <input id="admin-password" name="password" class="docb-input" type="password"
+                 placeholder="••••••••" autocomplete="current-password" required>
+        </div>
+
+        <button type="submit" class="docb-btn docb-btn-primary" id="admin-login-submit">Se connecter</button>
+      </form>
+
+      <div class="admin-login-footer">
+        <a href="/index.html">← Retour à l'Encyclopédie</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+    (function () {
+      const FORM = document.getElementById('admin-login-form');
+      const USER = document.getElementById('admin-user');
+      const PASSWORD = document.getElementById('admin-password');
+      const ERROR = document.getElementById('login-error');
+      const SUBMIT = document.getElementById('admin-login-submit');
+
+      function showError(msg) {
+        ERROR.textContent = msg || 'Identifiants invalides. Veuillez réessayer.';
+        ERROR.classList.remove('hidden');
+      }
+      function clearError() { ERROR.classList.add('hidden'); ERROR.textContent = ''; }
+
+      // Erreur serveur (login_error=1) : message clair.
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('login_error') === '1' || params.get('login_error') === 'true') {
+        showError('Identifiants invalides : utilisateur ou mot de passe incorrect.');
+      }
+
+      FORM.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearError();
+
+        const user = (USER.value || '').trim();
+        const password = PASSWORD.value || '';
+        if (!user || !password) { showError('Veuillez saisir l’identifiant et le mot de passe.'); return; }
+
+        if (SUBMIT) { SUBMIT.disabled = true; SUBMIT.textContent = 'Connexion…'; }
+        try {
+          const res = await fetch('/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user, password })
+          });
+
+          // Succès si pas d'erreur ET redirigé vers /admin (et non renvoyé vers /admin/login?login_error=1).
+          let finalPath = '';
+          try { finalPath = new URL(res.url, window.location.origin).pathname; } catch (_) { /* noop */ }
+          const success = res.ok && finalPath.startsWith('/admin') && !finalPath.startsWith('/admin/login');
+
+          if (success) {
+            window.location.href = '/admin';
+            return;
+          }
+          showError('Identifiants invalides : utilisateur ou mot de passe incorrect.');
+        } catch (err) {
+          showError('Erreur réseau : impossible de contacter le serveur.');
+        } finally {
+          if (SUBMIT) { SUBMIT.disabled = false; SUBMIT.textContent = 'Se connecter'; }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

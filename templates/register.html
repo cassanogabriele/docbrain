@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>DocBrain — Inscription</title>
+  <style>
+    :root{--bg:#0B0F19;--surface:#111827;--border:#1F2937;--fg:#F8FAFC;--muted:#64748B;--indigo:#6366F1;--cyan:#06B6D4;--red:#F87171;}
+    *{box-sizing:border-box;}
+    body{margin:0;font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--fg);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;}
+    .card{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:2rem;}
+    h1{margin:0 0 .25rem;font-size:1.5rem;}
+    p.sub{margin:0 0 1.5rem;color:var(--muted);font-size:.9rem;}
+    label{display:block;font-size:.8rem;color:var(--muted);margin:.75rem 0 .3rem;}
+    input{width:100%;padding:.65rem .75rem;border-radius:.5rem;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:.95rem;}
+    input:focus{outline:none;border-color:var(--cyan);}
+    button{width:100%;margin-top:1.25rem;padding:.7rem;border:none;border-radius:.5rem;background:var(--cyan);color:#0B0F19;font-weight:600;font-size:.95rem;cursor:pointer;}
+    button:hover{filter:brightness(1.08);}
+    .err{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.4);color:#fecaca;padding:.6rem .75rem;border-radius:.5rem;font-size:.85rem;margin-bottom:1rem;}
+    .foot{margin-top:1.25rem;font-size:.85rem;color:var(--muted);text-align:center;}
+    a{color:var(--cyan);}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Doc<span style="color:var(--indigo)">Brain</span></h1>
+    <p class="sub">Créer un compte</p>
+    <div id="error" class="err" hidden>Pseudo déjà pris, e-mail invalide, ou mot de passe trop court (4 caractères min).</div>
+    <div id="confirm" class="err" hidden>Les mots de passe ne correspondent pas.</div>
+    <form method="post" action="/register">
+      <label for="username">Pseudo</label>
+      <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+      <label for="email">E-mail (optionnel)</label>
+      <input id="email" name="email" type="email" autocomplete="email">
+      <label for="password">Mot de passe (4 caractères min)</label>
+      <input id="password" name="password" type="password" autocomplete="new-password" required minlength="4">
+      <label for="password_confirm">Confirmer le mot de passe</label>
+      <input id="password_confirm" name="password_confirm" type="password" autocomplete="new-password" required minlength="4">
+      <button type="submit">Créer mon compte</button>
+    </form>
+    <p class="foot">Déjà un compte ? <a href="/login">Se connecter</a></p>
+  </div>
+  <script>
+    (function(){
+      var p=new URLSearchParams(window.location.search);
+      if(p.get('error')==='confirm'){document.getElementById('confirm').hidden=false;}
+      else if(p.get('error')){document.getElementById('error').hidden=false;}
+    })();
+  </script>
+</body>
+</html>

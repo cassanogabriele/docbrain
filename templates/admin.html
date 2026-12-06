@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DocBrain — Dashboard Admin</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@9-90,400;9-90,500;9-90,600;9-90,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg: #0B0F19;
+      --surface: #111827;
+      --surface-2: #161F30;
+      --border: #1F2937;
+      --fg: #F8FAFC;
+      --muted: #64748B;
+      --indigo: #6366F1;
+      --cyan: #06B6D4;
+      --red: #F87171;
+      --green: #4ADE80;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+    /* ---------- tokens (même identité que DocBrain) ---------- */
+    .bg-docb-bg       { background-color: var(--bg); }
+    .bg-docb-surface  { background-color: var(--surface); }
+    .bg-docb-surface-2{ background-color: var(--surface-2); }
+    .text-docb-fg     { color: var(--fg); }
+    .text-docb-muted  { color: var(--muted); }
+    .text-docb-indigo { color: var(--indigo); }
+    .text-docb-cyan   { color: var(--cyan); }
+    .text-docb-red    { color: var(--red); }
+    .border-docb-border { border-color: var(--border); }
+
+    /* ---------- layout ---------- */
+    .docb-admin-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.875rem 1.5rem; border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .docb-admin-brand { display: flex; align-items: center; gap: 0.625rem; font-size: 1.375rem; font-weight: 700; color: var(--fg); text-decoration: none; }
+    .docb-admin-back {
+      background: var(--surface); color: var(--fg); border: 1px solid var(--border);
+      border-radius: 0.75rem; padding: 0.5rem 1rem; font-size: 0.8125rem; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: border-color 0.15s ease;
+    }
+    .docb-admin-back:hover { border-color: var(--indigo); }
+
+    .docb-admin-layout { display: flex; min-height: calc(100vh - 56px); }
+
+    .docb-admin-sidebar {
+      width: 260px; flex-shrink: 0; border-right: 1px solid var(--border);
+      background: var(--bg); display: flex; flex-direction: column; padding: 1rem 0.75rem;
+    }
+    .docb-sidebar-nav { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; }
+    .docb-sidebar-item {
+      display: flex; align-items: center; gap: 0.625rem; padding: 0.625rem 0.75rem;
+      border-radius: 0.75rem; color: var(--muted); font-size: 0.875rem; font-weight: 500;
+      cursor: pointer; text-decoration: none; border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .docb-sidebar-item:hover { background: var(--surface); color: var(--fg); }
+    .docb-sidebar-item.active { background: var(--surface); color: var(--fg); border-color: var(--border); }
+    .docb-sidebar-item .nav-icon { font-size: 1rem; }
+    .docb-sidebar-item .nav-badge {
+      margin-left: auto; background: var(--indigo); color: white; border-radius: 999px;
+      padding: 0.125rem 0.5rem; font-size: 0.6875rem; font-weight: 600;
+    }
+    .docb-admin-sidebar-footer {
+      padding: 0.75rem; font-size: 0.75rem; color: var(--muted); border-top: 1px solid var(--border);
+    }
+
+    .docb-admin-main { flex: 1; min-width: 0; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
+    .docb-admin-section { background: var(--surface); border: 1px solid var(--border); border-radius: 1.25rem; padding: 1.5rem; }
+    .docb-admin-section h2 { font-size: 1.0625rem; font-weight: 700; margin-bottom: 1rem; color: var(--fg); }
+
+    /* ---------- KPIs ---------- */
+    .docb-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .docb-kpi {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 1.25rem;
+      padding: 1.25rem; transition: border-color 0.15s ease;
+    }
+    .docb-kpi:hover { border-color: var(--indigo); }
+    .docb-kpi .kpi-label { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+    .docb-kpi .kpi-value { font-size: 2rem; font-weight: 800; color: var(--fg); margin-top: 0.25rem; line-height: 1.15; }
+    .docb-kpi .kpi-sub { font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem; }
+    .docb-status-row { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+    .docb-status-pill {
+      display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; font-weight: 600;
+      border-radius: 999px; padding: 0.3rem 0.75rem; border: 1px solid var(--border); color: var(--muted);
+    }
+    .docb-status-pill .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--green); }
+    .docb-status-pill .dot.off { background: var(--red); }
+    .docb-status-pill.ok { color: #86EFAC; border-color: #22C55E33; }
+    .docb-status-pill.ko { color: #FCA5A5; border-color: #EF444433; }
+
+    /* ---------- table ---------- */
+    .docb-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+    .docb-table th { text-align: left; color: var(--muted); font-weight: 600; font-size: 0.6875rem;
+      text-transform: uppercase; letter-spacing: 0.06em; padding: 0.625rem 0.875rem; border-bottom: 1px solid var(--border);
+      white-space: nowrap; }
+    .docb-table td { padding: 0.75rem 0.875rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .docb-table tr:hover { background: var(--surface-2); }
+    .docb-table td:last-child { white-space: nowrap; }
+    .chunk-badge {
+      display: inline-block; background: var(--indigo); color: white; border-radius: 999px;
+      padding: 0.125rem 0.625rem; font-size: 0.6875rem; font-weight: 600;
+    }
+    .url-cell { color: var(--fg); font-weight: 500; word-break: break-all; max-width: 34rem; }
+    .title-cell { color: var(--muted); font-weight: 400; max-width: 18rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .added-cell { color: var(--muted); font-size: 0.75rem; }
+    .action-link { color: var(--cyan); text-decoration: none; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 0.5rem; border: 1px solid transparent; }
+    .action-link:hover { border-color: var(--cyan); }
+    .btn-red {
+      background: #B91C1C; color: #FEE2E2; border: 1px solid #B91C1C; border-radius: 0.5rem;
+      padding: 0.4rem 0.9rem; font-weight: 600; font-size: 0.8125rem; cursor: pointer;
+    }
+    .btn-red:hover { background: #991B1B; }
+    .btn-ghost {
+      background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 0.5rem;
+      padding: 0.4rem 0.9rem; font-weight: 600; font-size: 0.8125rem; cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--cyan); color: var(--fg); }
+    .empty { color: var(--muted); font-size: 0.875rem; }
+    .inline-block { display: inline-block; }
+    .muted { color: var(--muted); }
+    .hidden { display: none; }
+
+    /* ---------- section head ---------- */
+    .section-head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .section-head h2 { margin: 0; }
+    .docb-count-badge {
+      background: var(--indigo); color: white; border-radius: 999px; padding: 0.25rem 0.75rem;
+      font-size: 0.75rem; font-weight: 600;
+    }
+
+    /* ---------- ingestion tabs ---------- */
+    .docb-tabs { display: flex; gap: 0.5rem; border-bottom: 1px solid var(--border); margin-bottom: 1rem; }
+    .docb-tab {
+      padding: 0.625rem 1rem; border: none; border-bottom: 2px solid transparent;
+      background: transparent; color: var(--muted); font-size: 0.875rem; font-weight: 600;
+      cursor: pointer; border-radius: 0.5rem 0.5rem 0 0;
+    }
+    .docb-tab.active { color: var(--fg); border-bottom-color: var(--cyan); }
+    .docb-tab-panel { display: none; }
+    .docb-tab-panel.active { display: block; }
+
+    .docb-form-group { margin-bottom: 0.875rem; }
+    .docb-form-group label { display: block; color: var(--muted); font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.375rem; }
+    .docb-input {
+      width: 100%; max-width: 26rem; background: var(--surface); border: 1px solid var(--border);
+      color: var(--fg); border-radius: 0.75rem; padding: 0.625rem 0.875rem; font-size: 0.875rem;
+      outline: none; transition: border-color 0.15s ease;
+    }
+    .docb-input:focus { border-color: var(--cyan); }
+    .docb-input::placeholder { color: var(--muted); }
+    .docb-btn {
+      background: var(--cyan); color: #0B0F19; border: none; border-radius: 0.75rem;
+      padding: 0.625rem 1.25rem; font-size: 0.875rem; font-weight: 700; cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    .docb-btn:hover { filter: brightness(1.12); }
+    .docb-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .docb-btn-secondary { background: var(--surface); color: var(--fg); border: 1px solid var(--border); }
+    .docb-btn-primary { background: var(--indigo); }
+
+    /* ---------- écran de connexion admin (visible anonymement) ---------- */
+    .admin-login-screen {
+      position: fixed; inset: 0; z-index: 60;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(11, 15, 25, 0.85); backdrop-filter: blur(4px);
+    }
+    .admin-login-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 1.25rem; padding: 2rem; width: 90%; max-width: 26rem;
+      display: flex; flex-direction: column; gap: 1rem;
+    }
+    .admin-login-card h2 { margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--fg); text-align: center; }
+    .admin-login-error {
+      padding: 0.5rem 0.875rem; border-radius: 0.75rem; font-size: 0.8125rem; color: var(--red);
+      background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.35);
+    }
+
+    .result-box {
+      margin-top: 0.875rem; padding: 0.875rem 1rem; border-radius: 0.75rem; font-size: 0.875rem;
+      border: 1px solid var(--border); background: var(--surface-2);
+    }
+    .result-box.ok { border-color: #22C55E33; background: #0F1A12; }
+    .result-box.ko { border-color: #B91C1C66; background: #1A0B0B; }
+    .result-box pre { margin: 0; font-family: 'JetBrains Mono', monospace; white-space: pre-wrap; word-break: break-word; }
+
+    /* ---------- crawl progress ---------- */
+    .progress-head { display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--muted); margin-bottom: 0.375rem; }
+    .progress-bar { height: 0.5rem; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--indigo), var(--cyan)); transition: width 0.2s ease; }
+    .progress-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.75rem; font-size: 0.8125rem; color: var(--muted); }
+    .progress-row code, .result-box code { font-family: 'JetBrains Mono', monospace; font-size: 0.8125rem; color: var(--cyan); }
+    .pages-list { margin: 0.5rem 0 0; padding-left: 1.25rem; }
+    .pages-list li { margin: 0.2rem 0; }
+  </style>
+</head>
+<body class="bg-docb-bg min-h-screen text-docb-fg antialiased">
+
+  <!-- ====================== HEADER + SIDEBAR ====================== -->
+  <header class="docb-admin-header">
+    <a href="/index.html" class="docb-admin-brand">
+      <svg viewBox="0 0 28 28" class="w-8 h-8" aria-hidden="true">
+        <rect x="3" y="3" width="22" height="22" rx="3" fill="none" stroke="var(--indigo)" stroke-width="2"/>
+        <path d="M3 10h22" stroke="var(--indigo)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M10 14l-2 2 2 2" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M18 14l2 2-2 2" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      DocBrain
+    </a>
+    <button class="docb-admin-back" onclick="window.location.href = '/index.html'">← Retour à l'Encyclopédie</button>
+    <button id="admin-logout-btn" class="docb-admin-back hidden" onclick="logoutFromAdmin()">Se déconnecter</button>
+  </header>
+
+  <!-- ====================== ÉCRAN DE CONNEXION (anonyme) ====================== -->
+  <div id="admin-login-screen" class="admin-login-screen hidden">
+    <div class="admin-login-card">
+      <h2>Accès administration DocBrain</h2>
+      <div id="admin-login-error" class="admin-login-error hidden"></div>
+      <form id="admin-login-form" onsubmit="return false;">
+        <div class="docb-form-group">
+          <label for="admin-user">Identifiant</label>
+          <input id="admin-user" name="user" class="docb-input" type="text"
+                 autocomplete="username" required>
+        </div>
+        <div class="docb-form-group">
+          <label for="admin-password">Mot de passe</label>
+          <input id="admin-password" name="password" class="docb-input" type="password"
+                 autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="docb-btn docb-btn-primary" id="admin-login-submit">Se connecter</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="docb-admin-layout">
+    <aside class="docb-admin-sidebar">
+      <nav class="docb-sidebar-nav">
+        <button class="docb-sidebar-item active" data-section="overview">
+          <span class="nav-icon">📊</span><span>Vue d'ensemble</span>
+        </button>
+        <button class="docb-sidebar-item" data-section="knowledge">
+          <span class="nav-icon">🗃️</span><span>Gestionnaire de connaissances</span>
+          <span class="nav-badge" id="nav-knowledge-badge">0</span>
+        </button>
+        <button class="docb-sidebar-item" data-section="ingestion">
+          <span class="nav-icon">➕</span><span>Centre d'Ingestion</span>
+        </button>
+      </nav>
+      <div class="docb-admin-sidebar-footer mono">Dashboard DocBrain</div>
+    </aside>
+
+    <!-- ====================== MAIN ====================== -->
+    <main class="docb-admin-main">
+
+      <!-- ---------- Vue d'ensemble ---------- -->
+      <section id="section-overview" class="docb-admin-section">
+        <h2>Vue d'ensemble</h2>
+        <div id="stats-error" class="result-box ko hidden"></div>
+        <div class="docb-kpi-grid">
+          <div class="docb-kpi">
+            <div class="kpi-label">Total Chunks vectoriels</div>
+            <div class="kpi-value" id="kpi-chunks">0</div>
+            <div class="kpi-sub">Documents indexés</div>
+          </div>
+          <div class="docb-kpi">
+            <div class="kpi-label">Sources Indexées</div>
+            <div class="kpi-value" id="kpi-sources">0</div>
+            <div class="kpi-sub">URLs distinctes</div>
+          </div>
+          <div class="docb-kpi">
+            <div class="kpi-label">Statut Ollama / pgvector</div>
+            <div class="docb-status-row">
+              <span class="docb-status-pill" id="status-ollama">Ollama : <span id="status-ollama-dot" class="dot"></span><span id="status-ollama-label">…</span></span>
+              <span class="docb-status-pill" id="status-pgvector">pgvector : <span id="status-pgvector-dot" class="dot"></span><span id="status-pgvector-label">…</span></span>
+            </div>
+            <div class="kpi-sub">État des services</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- Gestionnaire de connaissances ---------- -->
+      <section id="section-knowledge" class="docb-admin-section hidden">
+        <div class="section-head">
+          <h2>Gestionnaire de connaissances</h2>
+          <span class="docb-count-badge" id="km-count">0 source(s)</span>
+          <button class="docb-btn docb-btn-secondary" id="km-refresh">Actualiser</button>
+        </div>
+        <table class="docb-table">
+          <thead>
+            <tr>
+              <th>URL</th><th>Domaine</th><th>Titre</th><th>Chunks</th><th>Ajouté</th><th style="text-align:right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="km-tbody"></tbody>
+        </table>
+        <p id="km-empty" class="empty hidden">Aucune source indexée pour le moment.</p>
+      </section>
+
+      <!-- ---------- Centre d'Ingestion ---------- -->
+      <section id="section-ingestion" class="docb-admin-section hidden">
+        <h2>Centre d'Ingestion</h2>
+
+        <!-- Onglet (a) : Crawler une documentation entière -->
+        <div class="docb-tabs">
+          <button class="docb-tab active" data-tab="crawl">Crawler une documentation entière</button>
+          <button class="docb-tab" data-tab="ingest-url">Ingérer une URL unique</button>
+          <button class="docb-tab" data-tab="ingest-text">Snippet ou texte brut</button>
+        </div>
+
+        <div id="tab-crawl" class="docb-tab-panel active">
+          <div class="docb-form-group">
+            <label for="crawl-url">URL de la documentation (page de départ)</label>
+            <input id="crawl-url" class="docb-input mono" type="url" placeholder="https://docs.exemple.com/">
+          </div>
+          <div style="display:flex; gap:1rem; align-items:flex-end; flex-wrap:wrap;">
+            <div class="docb-form-group" style="margin-bottom:0;">
+              <label for="crawl-pages">Nombre de pages à crawler</label>
+              <input id="crawl-pages" class="docb-input mono" type="number" min="1" max="15" step="1" value="5"
+                     style="max-width:10rem;">
+            </div>
+            <button class="docb-btn" id="crawl-btn">Lancer le crawl</button>
+          </div>
+          <div id="crawl-progress" class="hidden">
+            <div class="progress-head">
+              <span id="crawl-status">Crawl en cours…</span>
+              <span id="crawl-count">0 / 0</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="crawl-fill"></div></div>
+          </div>
+          <div id="crawl-result" class="result-box ok hidden"></div>
+        </div>
+
+        <!-- Onglet (b) : Ingérer une URL unique -->
+        <div id="tab-ingest-url" class="docb-tab-panel">
+          <div class="docb-form-group">
+            <label for="ingest-url-input">URL à ingérer</label>
+            <input id="ingest-url-input" class="docb-input mono" type="url" placeholder="https://exemple.com/article">
+          </div>
+          <button class="docb-btn" id="ingest-url-btn">Aspirer et ingérer</button>
+          <div id="ingest-url-result" class="result-box hidden"></div>
+        </div>
+
+        <!-- Onglet (c) : Snippet ou texte brut -->
+        <div id="tab-ingest-text" class="docb-tab-panel">
+          <div class="docb-form-group">
+            <label for="ingest-text-input">Snippet ou texte brut</label>
+            <textarea id="ingest-text-input" class="docb-input mono" rows="8"
+                      placeholder="Collez ici le texte ou l'extrait à indexer…"></textarea>
+          </div>
+          <button class="docb-btn" id="ingest-text-btn">Ingérer le texte</button>
+          <div id="ingest-text-result" class="result-box hidden"></div>
+        </div>
+
+        <p class="muted" style="margin-top:1rem; font-size:0.75rem;">
+          Le crawl extirpe les liens internes de la page de départ et ingère chaque page unique (max 15).
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <!-- ====================== SCRIPTS ====================== -->
+  <script>
+    'use strict';
+
+    const qs  = (id) => document.getElementById(id);
+    const api = async (url, options = {}) => {
+      const res = await fetch(url, options);
+      const data = await res.json().catch(() => null);
+      return { ok: res.ok, status: res.status, data };
+    };
+    const formatDate = (v) => {
+      if (!v) return '—';
+      const d = new Date(v);
+      return isNaN(d.getTime()) ? '—' : d.toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
+    };
+
+    /* ---------- CHARGEMENT DES STATS (KPIs + Tableau) ---------- */
+    async function loadStats(options = {}) {
+      const { ok, status, data } = await api('/api/rag/stats');
+      if (!ok || !data) {
+        // Non authentifié (401) → afficher l'écran de connexion
+        if (status === 401 || status === 403) { showLoginScreen(); return; }
+        const box = qs('stats-error');
+        box.textContent = `Erreur lors du chargement des stats (HTTP ${status || 'error'}).`;
+        box.classList.toggle('hidden', false);
+        return;
+      }
+      qs('stats-error').classList.add('hidden');
+      const sources = Array.isArray(data.sources) ? data.sources : [];
+      const totalSources = Number.isFinite(Number(data.total_sources)) ? Number(data.total_sources) : sources.length;
+      const totalChunks = Number.isFinite(Number(data.total_chunks)) ? Number(data.total_chunks) : 0;
+
+      qs('kpi-chunks').textContent = totalChunks;
+      qs('kpi-sources').textContent = totalSources;
+      qs('nav-knowledge-badge').textContent = totalSources;
+
+      const statusData = data.status || {};
+      setStatusPill('ollama', !!statusData.ollama);
+      setStatusPill('pgvector', !!statusData.pgvector);
+
+      renderKnowledge(sources, totalSources);
+      if (options.onLoaded) options.onLoaded();
+    }
+
+    function setStatusPill(name, active) {
+      const dot = qs('status-' + name + '-dot');
+      const label = qs('status-' + name + '-label');
+      if (dot) dot.classList.toggle('off', !active);
+      if (label) label.textContent = active ? 'Actif' : 'Inactif';
+      const pill = qs('status-' + name);
+      if (pill) pill.classList.toggle('ok', active).toggle('ko', !active);
+    }
+
+    function renderKnowledge(sources, totalSources) {
+      const tbody = qs('km-tbody');
+      tbody.innerHTML = '';
+      const count = Number.isFinite(Number(totalSources)) ? Number(totalSources) : sources.length;
+      qs('km-empty').classList.toggle('hidden', sources.length > 0);
+      qs('km-count').textContent = count + ' source(s)';
+
+      sources.forEach((src) => {
+        const tr = document.createElement('tr');
+
+        const urlCell = document.createElement('td');
+        urlCell.className = 'url-cell';
+        urlCell.title = src.url;
+        urlCell.textContent = src.url;
+
+        const domainCell = document.createElement('td');
+        domainCell.className = 'title-cell';
+        domainCell.textContent = src.domain || '—';
+
+        const titleCell = document.createElement('td');
+        titleCell.className = 'title-cell';
+        titleCell.textContent = src.title || '—';
+
+        const chunksCell = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = 'chunk-badge';
+        badge.textContent = src.chunks;
+        chunksCell.appendChild(badge);
+
+        const addedCell = document.createElement('td');
+        addedCell.className = 'added-cell';
+        addedCell.textContent = formatDate(src.added_at);
+
+        const actionsCell = document.createElement('td');
+        actionsCell.style.textAlign = 'right';
+
+        // Bouton Ouvrir
+        const openLink = document.createElement('a');
+        openLink.className = 'action-link';
+        openLink.href = src.url;
+        openLink.target = '_blank';
+        openLink.rel = 'noopener noreferrer';
+        openLink.textContent = 'Ouvrir';
+        actionsCell.appendChild(openLink);
+
+        // Bouton Supprimer (rouge + confirmation)
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn-red';
+        delBtn.textContent = 'Supprimer';
+        delBtn.addEventListener('click', () => deleteSource(src.url, src.chunks));
+
+        tr.append(urlCell, domainCell, titleCell, chunksCell, addedCell, actionsCell);
+        actionsCell.appendChild(delBtn);
+        tbody.appendChild(tr);
+      });
+      refreshTailwind();
+    }
+
+    async function deleteSource(url, chunks) {
+      const confirmed = window.confirm(
+        `Supprimer la source « ${url} » ?\n\n` +
+        `${chunks} chunk(s) associé(s) seront supprimés dans PostgreSQL.`
+      );
+      if (!confirmed) return;
+
+      const { ok, data } = await api('/api/rag/source?url=' + encodeURIComponent(url), { method: 'DELETE' });
+      if (ok) {
+        await loadStats(); // rafraîchissement instantané de la table + KPIs
+      } else {
+        showResult('km-tbody', null, 'ko');
+        alert('Erreur lors de la suppression : ' + (data?.error || 'inconnue'));
+      }
+    }
+
+    function showResult(el, message, type, extra) {
+      const box = qs(el);
+      box.className = 'result-box ' + (type === 'ok' ? 'ok' : 'ko');
+      box.innerHTML = message ? `<pre>${escapeHtml(message)}</pre>` : '';
+      box.classList.toggle('hidden', !message);
+      if (extra) box.appendChild(extra);
+    }
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    }
+    function refreshTailwind() { if (typeof tailwind?.refresh === 'function') { try { tailwind.refresh(); } catch (_) {} } }
+
+    /* ---------- NAVIGATION ONGLETS ---------- */
+    document.querySelectorAll('.docb-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.docb-tab').forEach((t) => t.classList.remove('active'));
+        document.querySelectorAll('.docb-tab-panel').forEach((p) => p.classList.remove('active'));
+        tab.classList.add('active');
+        qs('tab-' + tab.getAttribute('data-tab')).classList.add('active');
+      });
+    });
+
+    /* ---------- NAVIGATION SIDEBAR ---------- */
+    document.querySelectorAll('.docb-sidebar-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.docb-sidebar-item').forEach((i) => i.classList.remove('active'));
+        document.querySelectorAll('.docb-admin-section').forEach((s) => s.classList.add('hidden'));
+        item.classList.add('active');
+        qs('section-' + item.getAttribute('data-section')).classList.remove('hidden');
+        refreshTailwind();
+      });
+    });
+
+    /* ---------- CENTRE D'INGESTION : CRAWLER ---------- */
+    let crawlPoller = null;
+
+    async function startCrawl() {
+      const url = qs('crawl-url').value.trim();
+      let maxPages = parseInt(qs('crawl-pages').value, 10) || 5;
+      maxPages = Math.max(1, Math.min(15, maxPages));
+
+      if (!url) { alert('Veuillez indiquer une URL de départ.'); return; }
+
+      const jobId = (window.crypto && typeof crypto.randomUUID === 'function')
+        ? crypto.randomUUID()
+        : 'job-' + Date.now();
+
+      const btn = qs('crawl-btn');
+      const progress = qs('crawl-progress');
+      const statusEl = qs('crawl-status');
+      const countEl = qs('crawl-count');
+      const fill = qs('crawl-fill');
+      const result = qs('crawl-result');
+      const pagesList = document.createElement('ul');
+      pagesList.className = 'pages-list';
+
+      btn.disabled = true;
+      progress.classList.remove('hidden');
+      statusEl.textContent = 'Crawl démarré…';
+      countEl.textContent = `0 / ${maxPages}`;
+      fill.style.width = '0%';
+      result.classList.add('hidden');
+
+      const updateProgress = (data) => {
+        const total = data.pages_visited || 0;
+        const max = data.max_pages || maxPages;
+        countEl.textContent = `${total} / ${max}`;
+        fill.style.width = `${Math.round((total / Math.max(1, max)) * 100)}%`;
+        if (data.message) statusEl.textContent = data.message;
+        pagesList.innerHTML = '';
+        (data.pages || []).forEach((p) => {
+          const li = document.createElement('li');
+          li.textContent = p;
+          pagesList.appendChild(li);
+        });
+      };
+
+      // Polling de la progression pendant le crawl
+      crawlPoller = setInterval(async () => {
+        try {
+          const { ok, data } = await api('/api/rag/crawl-status?job_id=' + encodeURIComponent(jobId));
+          if (ok && data) updateProgress(data);
+        } catch (_) { /* on retente plus tard */ }
+      }, 1500);
+
+      try {
+        const { ok, data } = await api('/api/rag/crawl', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url, max_pages: maxPages, job_id: jobId })
+        });
+
+        if (!ok || !data || data.success === false) {
+          throw new Error((data && data.error) || 'Erreur inconnue lors du crawl.');
+        }
+        updateProgress(data);
+        result.className = 'result-box ok';
+        result.innerHTML = `<pre>${escapeHtml(data.message)}<br>Pages : ${data.pages_visited} · Chunks : ${data.total_chunks}</pre>`;
+        result.classList.remove('hidden');
+        result.appendChild(pagesList);
+      } catch (err) {
+        result.className = 'result-box ko';
+        result.innerHTML = `<pre>Échec du crawl : ${escapeHtml(err.message)}</pre>`;
+        result.classList.remove('hidden');
+      } finally {
+        clearInterval(crawlPoller);
+        crawlPoller = null;
+        btn.disabled = false;
+      }
+    }
+
+    /* ---------- CENTRE D'INGESTION : URL UNIQUE ---------- */
+    qs('ingest-url-btn').addEventListener('click', async () => {
+      const url = qs('ingest-url-input').value.trim();
+      if (!url) { alert('Veuillez indiquer une URL.'); return; }
+      const { ok, data } = await api('/api/rag/ingest-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      });
+      showResult('ingest-url-result',
+        `${ok ? 'Succès' : 'Échec'} : ${(data && (data.message || data.error)) || 'réponse serveur'}`, ok ? 'ok' : 'ko');
+    });
+
+    /* ---------- CENTRE D'INGESTION : TEXTE BRUT ---------- */
+    qs('ingest-text-btn').addEventListener('click', async () => {
+      const content = qs('ingest-text-input').value.trim();
+      if (!content) { alert('Veuillez saisir un texte.'); return; }
+      const { ok, data } = await api('/api/rag/ingest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content })
+      });
+      showResult('ingest-text-result',
+        `${ok ? 'Succès' : 'Échec'} : ${(data && (data.message || data.error)) || 'réponse serveur'}`, ok ? 'ok' : 'ko');
+    });
+
+    /* ---------- GESTION DE L'ACCÈS ADMINISTRATION (authentification) ---------- */
+    const LOGIN_SCREEN = qs('admin-login-screen');
+    const ADMIN_LAYOUT = document.querySelector('.docb-admin-layout');
+    const LOGOUT_BTN = qs('admin-logout-btn');
+    const LOGIN_FORM = qs('admin-login-form');
+    const LOGIN_USER = qs('admin-user');
+    const LOGIN_PASSWORD = qs('admin-password');
+    const LOGIN_ERROR = qs('admin-login-error');
+
+    function showLoginScreen(withError) {
+      LOGIN_SCREEN.classList.remove('hidden');
+      if (ADMIN_LAYOUT) ADMIN_LAYOUT.classList.add('hidden');
+      if (LOGOUT_BTN) LOGOUT_BTN.classList.add('hidden');
+      LOGIN_ERROR.classList.toggle('hidden', !withError);
+    }
+
+    function showAdminLayout() {
+      LOGIN_SCREEN.classList.add('hidden');
+      if (ADMIN_LAYOUT) ADMIN_LAYOUT.classList.remove('hidden');
+      if (LOGOUT_BTN) LOGOUT_BTN.classList.remove('hidden');
+      LOGIN_ERROR.classList.add('hidden');
+    }
+
+    async function isAdminAuthenticated() {
+      // Sonde une route API protégée : 200 = session admin / ROLE_ADMIN actif.
+      const { status } = await api('/api/rag/sources');
+      return status === 200;
+    }
+
+    async function checkAuthOnLoad() {
+      // La page /admin est déjà protégée côté serveur ; on affiche le layout
+      // et on charge les stats. Si l'API renvoie 401 (session expirée), loadStats
+      // bascule vers l'écran de connexion.
+      showAdminLayout();
+      await loadStats();
+    }
+
+    LOGIN_FORM.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user: LOGIN_USER.value.trim(), password: LOGIN_PASSWORD.value })
+      });
+      if (res.ok) {
+        // Session créée côté serveur → rechargement de la vue admin.
+        window.location.reload();
+      } else {
+        showLoginScreen(true);
+      }
+    });
+
+    async function logoutFromAdmin() {
+      try { await fetch('/admin/logout'); } catch (_) {}
+      window.location.assign('/admin/login');
+    }
+
+    /* ---------- DÉMARRAGE ---------- */
+    qs('crawl-btn').addEventListener('click', startCrawl);
+    qs('km-refresh').addEventListener('click', () => loadStats());
+
+    document.querySelectorAll('.docb-tab').forEach((tab) => {
+      tab.addEventListener('click', () => refreshTailwind());
+    });
+
+    checkAuthOnLoad();
+  </script>
+</body>
+</html>
